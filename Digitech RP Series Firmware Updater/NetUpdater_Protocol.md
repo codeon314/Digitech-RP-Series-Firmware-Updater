@@ -173,8 +173,13 @@ Response payload: `b0`, `b1`.
 - minor = `(b1>>4)*10 + (b1 & 0xF)`  (BCD)
 - if `b0 == 0`: major = `b1>>4`, minor = `(b1&0xF)*10`
 - else major = b0
-- Display string: if major ≤ 9: `major + minor/10` formatted `%.*f` with
+- Display string: if major ≤ 9: `major + minor/100` formatted `%.*f` with
   1 decimal if minor%10==0 else 2 decimals (e.g. "1.4", "1.03"); else `%X%d` (hex major, dec minor).
+
+The fractional value is in hundredths. A stock RP255 configuration reply
+`F0000010005E0809000110000001010000005EF7` decodes to firmware bytes `01 10`,
+meaning **1.10**, displayed as **1.1** to match the catalogue. Dividing by 10
+incorrectly displays **2.0** and can hide newer revisions in the version filter.
 
 The **current firmware version** used for comparisons is the string produced by 6.2.
 The ID string from 6.1 is only displayed.

@@ -380,7 +380,11 @@ public sealed class MidiTargetDevice : IDisposable
     private void QueryVersion()
     {
         var msg = Transact(0x08, null, 0x09, VersionTimeoutMs);
+        CurrentVersion = DecodeVersion(msg);
+    }
 
+    internal static string DecodeVersion(DecodedMessage msg)
+    {
         var b0 = msg.ReadByte();
         var b1 = msg.ReadByte();
 
@@ -395,15 +399,16 @@ public sealed class MidiTargetDevice : IDisposable
 
         if (major <= 9)
         {
+            // The BCD minor byte represents hundredths: 01 10 is 1.10 (1.1), not 2.0.
             // "%.*f" with 1 decimal if minor%10==0, else 2 decimals
             var decimals = minor % 10 == 0 ? 1 : 2;
-            CurrentVersion = (major + minor / 10.0).ToString("F" + decimals,
+            return (major + minor / 100.0).ToString("F" + decimals,
                 System.Globalization.CultureInfo.InvariantCulture);
         }
         else
         {
             // "%X%d": hex major, raw b1 as decimal
-            CurrentVersion = $"{major:X}{b1}";
+            return $"{major:X}{b1}";
         }
     }
 
